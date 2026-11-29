@@ -7,7 +7,7 @@
 // hooks:  { onEvent(ev, agent, clockText), onStats(cnt, tone), onTick(clockText, progress, playing, ended) }
 
 const W = 384, H = 216
-export const STANCE_COLOR = { supportive: '#2f9e44', opposing: '#d6336c', neutral: '#e0a106', observer: '#e0a106' }
+export const STANCE_COLOR = { supportive: '#2f9e44', opposing: '#d6336c', neutral: '#e0a106', observer: '#e0a106', pending: '#8a99a6' }
 const SKIN = ['#f1c27d', '#c68642', '#e0ac69', '#8d5524', '#ffdbac']
 
 function esc(s) {
@@ -66,21 +66,32 @@ function spots(n) {
   return { plaza, foro, home }
 }
 
-export function startWorld(root, agentsIn, events, hooks = {}) {
+// opts.live = true: mundo en vivo; los agentes se agregan con addAgent() y hablan con say()
+export function startWorld(root, agentsIn, events, hooks = {}, opts = {}) {
+  const live = !!opts.live
   const cv = root.querySelector('canvas'), cx = cv.getContext('2d'), ov = root.querySelector('.ov')
   cv.width = W; cv.height = H
   const bg = drawBackground()
-  const n = agentsIn.length, S = spots(n), many = n > 14
+  const n = live ? (opts.max || 80) : agentsIn.length, S = spots(n)
+  let many = !live && n > 14
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const agents = agentsIn.map((a, i) => ({ ...a, i, x: S.home[i][0], y: S.home[i][1], tx: S.home[i][0], ty: S.home[i][1], skin: SKIN[i % 5], step: 0, tag: null, bub: null }))
-  agents.forEach(a => {
+  const agents = []
+  function makeTag(a) {
     const t = document.createElement('button'); t.className = 'tag'; t.style.background = STANCE_COLOR[a.stance] || '#888'
     t.textContent = a.name.length > 20 ? a.name.slice(0, 18) + '…' : a.name
     t.addEventListener('click', () => hooks.onSelect && hooks.onSelect(a))
     if (many) t.classList.add('quiet')
     ov.appendChild(t); a.tag = t
-  })
-  const crowd = Array.from({ length: Math.max(0, 30 - n) }, (_, k) => ({ x: rnd() * W, y: 30 + rnd() * (H - 40), vx: (rnd() - 0.5) * 0.25, vy: (rnd() - 0.5) * 0.25, c: ['#8aa', '#9ab', '#a99', '#9a9'][k % 4] }))
+  }
+  function addAgent(src, enter) {
+    const i = agents.length; if (i >= n) return null
+    const a = { ...src, i, x: enter ? 192 : S.home[i][0], y: enter ? H + 6 : S.home[i][1], tx: S.home[i][0], ty: S.home[i][1], skin: SKIN[i % 5], step: 0, tag: null, bub: null }
+    agents.push(a)
+    if (live && agents.length > 14 && !many) { many = true; agents.forEach(b => b.tag && b.tag.classList.add('quiet')) }
+    makeTag(a); return a
+  }
+  agentsIn.forEach(a => addAgent(a, false))
+  const crowd = Array.from({ length: live ? 16 : Math.max(0, 30 - n) }, (_, k) => ({ x: rnd() * W, y: 30 + rnd() * (H - 40), vx: (rnd() - 0.5) * 0.25, vy: (rnd() - 0.5) * 0.25, c: ['#8aa', '#9ab', '#a99', '#9a9'][k % 4] }))
 
   function person(x, y, shirt, skin, step, big) {
     x = Math.round(x); y = Math.round(y); const s = big ? 1 : 0
@@ -91,7 +102,7 @@ export function startWorld(root, agentsIn, events, hooks = {}) {
   }
 
   // Horario: los eventos de cada hora se reparten dentro de esa hora
-  const hours = events.map(e => e.hour)
+  const hours = events.length ? events.map(e => e.hour) : [8]
   const T0 = Math.floor(Math.min(...hours, 8)), T1 = Math.max(T0 + 1, Math.floor(Math.max(...hours, T0)) + 1)
   const SEC_PER_H = Math.max(2, Math.min(6, 60 / (T1 - T0)))
   const byHour = {}; events.forEach(e => { const h = Math.floor(e.hour); (byHour[h] = byHour[h] || []).push(e) })
@@ -110,11 +121,11 @@ export function startWorld(root, agentsIn, events, hooks = {}) {
       const down = a.y < H * 0.5; a.bub.classList.toggle('down', down); a.bub.style.top = down ? pos(0, a.y + 4)[1] : tp
     }
   }
-  function bubble(a, txt, p) {
+  function bubble(a, txt, p, label) {
     if (root.clientWidth < 600 || many) ov.querySelectorAll('.bub').forEach(x => x.remove())
     const d = document.createElement('div'); d.className = 'bub'
     const lim = root.clientWidth < 600 ? 70 : 120, short = txt.length > lim ? txt.slice(0, lim - 3) + '…' : txt
-    d.innerHTML = `<i>${p === 'X' ? 'PUBLICA' : 'EN EL FORO'}</i>${esc(short)}`
+    d.innerHTML = `<i>${esc(label || (p === 'X' ? 'PUBLICA' : 'EN EL FORO'))}</i>${esc(short)}`
     ov.appendChild(d); a.bub = d; a.tag.classList.add('talk'); place(a)
     setTimeout(() => { d.style.transition = 'opacity .4s'; d.style.opacity = 0; setTimeout(() => { d.remove(); if (a.bub === d) { a.bub = null; a.tag.classList.remove('talk') } }, 400) }, 4200 / speed)
   }
@@ -130,22 +141,22 @@ export function startWorld(root, agentsIn, events, hooks = {}) {
     cnt[ev.type]++; const k = a.stance === 'observer' ? 'neutral' : (a.stance in tone ? a.stance : 'neutral')
     if (ev.type !== 'like') tone[k]++
     if (ev.type === 'like') { const b = agents.find(x => x.name === ev.author) || agents[(a.i + 1) % n]; heart(a, b) }
-    else setTimeout(() => bubble(a, ev.text, ev.platform), 900 / speed)
+    else setTimeout(() => bubble(a, ev.text, ev.platform, ev.label), 900 / speed)
     hooks.onEvent && hooks.onEvent(ev, a, clock(t)); hooks.onStats && hooks.onStats({ ...cnt }, { ...tone })
   }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now
     let ended = false
-    if (playing) {
+    if (playing && !live) {
       t += dt * speed / SEC_PER_H
       while (idx < sched.length && sched[idx].t <= t) { fire(sched[idx].e); idx++ }
       if (t >= T1) { t = T1; playing = false; ended = true }
     }
-    hooks.onTick && hooks.onTick(clock(t), (t - T0) / (T1 - T0), playing, ended || t >= T1)
+    if (!live) hooks.onTick && hooks.onTick(clock(t), (t - T0) / (T1 - T0), playing, ended || t >= T1)
     cx.drawImage(bg, 0, 0)
     crowd.forEach(c => {
-      if (playing && !reduce) { c.x += c.vx * speed; c.y += c.vy * speed; if (c.x < 4 || c.x > W - 4) c.vx *= -1; if (c.y < 28 || c.y > H - 4) c.vy *= -1 }
+      if ((playing || live) && !reduce) { c.x += c.vx * speed; c.y += c.vy * speed; if (c.x < 4 || c.x > W - 4) c.vx *= -1; if (c.y < 28 || c.y > H - 4) c.vy *= -1 }
       cx.globalAlpha = 0.5; person(c.x, c.y, c.c, '#d9b38c', (c.x | 0) >> 2, false); cx.globalAlpha = 1
     })
     agents.slice().sort((p, q) => p.y - q.y).forEach(a => {
@@ -165,6 +176,15 @@ export function startWorld(root, agentsIn, events, hooks = {}) {
   return {
     toggle() { if (t >= T1) reset(); playing = !playing; return playing },
     setSpeed(s) { speed = s },
+    addAgent: a => addAgent(a, true),
+    // Mundo en vivo: el agente camina a la plaza (X) o al foro (R), cambia de color y habla
+    say(i, text, opt = {}) {
+      const a = agents[i]; if (!a) return
+      if (opt.stance) { a.stance = opt.stance; a.tag.style.background = STANCE_COLOR[a.stance] || '#888' }
+      const spot = (opt.platform === 'R' ? S.foro : S.plaza)[a.i]; a.tx = spot[0] + (rnd() * 6 - 3); a.ty = spot[1] + (rnd() * 4 - 2)
+      if (text) setTimeout(() => bubble(a, text, opt.platform || 'X', opt.label), 700)
+    },
+    count: () => agents.length,
     reset,
     destroy() { cancelAnimationFrame(raf); ov.querySelectorAll('.tag,.bub,.heart').forEach(x => x.remove()) }
   }

@@ -68,10 +68,24 @@
           <p class="warn">Pre-test exploratorio con consumidores <b>simulados</b> por IA. Las personas reales suelen declarar más intención de compra de la que luego concretan, y la IA tiende a exagerar ese sesgo. Usa estos resultados para comparar versiones y elegir qué validar con personas reales, no como pronóstico de ventas.</p>
         </header>
 
-        <div v-if="d.status !== 'completed'" class="card prog">
-          <p>{{ d.status === 'failed' ? ('El estudio falló: ' + d.error) : d.message }}</p>
-          <div class="bar"><span :style="{ width: d.progress + '%' }"></span></div>
-        </div>
+        <section class="card live" :class="{ done: d.status === 'completed' }">
+          <div class="live-head">
+            <h2>{{ d.status === 'completed' ? 'El panel en acción' : 'Tu panel está respondiendo…' }}</h2>
+            <span class="muted">{{ d.status === 'failed' ? ('El estudio falló: ' + d.error) : d.message }}</span>
+          </div>
+          <div v-if="d.status === 'running'" class="bar"><span :style="{ width: d.progress + '%' }"></span></div>
+          <div class="mstage" ref="stage">
+            <canvas aria-label="Panel de consumidores simulados en una plaza pixelada"></canvas>
+            <div class="ov"><div class="zone" style="left:3%;top:89%">PLAZA</div><div class="zone" style="left:66%;top:89%">SEDE VECINAL</div></div>
+            <div class="hud">{{ d.respuestas.length }} / {{ d.input.n }} RESPUESTAS</div>
+          </div>
+          <div class="legend2">
+            <span><i style="background:#2f9e44"></i>Lo compraría (4-5)</span>
+            <span><i style="background:#e0a106"></i>Tal vez (3)</span>
+            <span><i style="background:#d6336c"></i>No lo compraría (1-2)</span>
+            <span><i style="background:#8a99a6"></i>Aún no responde</span>
+          </div>
+        </section>
 
         <template v-if="r">
           <section class="kpis">
@@ -135,7 +149,7 @@
           </div>
         </template>
 
-        <section class="card" v-if="d.respuestas.length">
+        <section class="card people-sec" v-if="d.respuestas.length">
           <h2>El panel ({{ d.respuestas.length }} entrevistas)</h2>
           <div class="people">
             <article v-for="(x, i) in d.respuestas" :key="i" class="p">
@@ -156,13 +170,40 @@
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import service from '../api'
+import { startWorld } from '../mundo/engine'
+import '../mundo/mundo.css'
 
 const props = defineProps({ id: String })
 const router = useRouter()
 const f = reactive({ producto: '', descripcion: '', precio: null, moneda: 'CLP', modalidad: 'unico', detalle_precio: '', publico: '', competencia: '', contexto: '', n: 30 })
 const err = ref(''), sending = ref(false), lista = ref([])
-const d = ref(null), loadErr = ref(''), svg = ref(null)
+const d = ref(null), loadErr = ref(''), svg = ref(null), stage = ref(null)
 let timer = null
+
+// ---- Mundo pixelado en vivo: las personas del panel entran y responden ----
+let world = null, spoken = 0, queue = [], qTimer = null, replayAt = 0
+const stanceOf = i => i >= 4 ? 'supportive' : i === 3 ? 'neutral' : 'opposing'
+function syncWorld(first) {
+  if (!d.value || !stage.value) return
+  if (!world) { world = startWorld(stage.value, [], [], {}, { live: true, max: 80 }); spoken = 0; queue = [] }
+  const ps = d.value.personas || [], rs = d.value.respuestas || []
+  for (let i = world.count(); i < ps.length; i++) world.addAgent({ name: ps[i].nombre || 'Persona', stance: 'pending', bio: ps[i].perfil || '' })
+  for (; spoken < rs.length; spoken++) queue.push(rs[spoken])
+  if (!qTimer) qTimer = setInterval(talk, first && d.value.status === 'completed' ? 2200 : 1500)
+}
+function talk() {
+  if (!world || !d.value) return
+  if (!queue.length) {
+    // estudio terminado: repetir las respuestas en loop para quien mire la pantalla
+    if (d.value.status === 'completed' && (d.value.respuestas || []).length && Date.now() > replayAt) { queue = d.value.respuestas.slice(); replayAt = Date.now() + 4000 }
+    return
+  }
+  const r = queue.shift(), ps = d.value.personas || []
+  const idx = Math.max(0, ps.findIndex(p => p.nombre === (r.persona && r.persona.nombre)))
+  world.say(idx, r.cita || r.primera_impresion || '', { stance: stanceOf(r.intencion), platform: idx % 2 ? 'R' : 'X', label: `${r.intencion}/5 · precio ${r.reaccion_precio || ''}` })
+  if (!queue.length) replayAt = Date.now() + 6000
+}
+function stopWorld() { clearInterval(qTimer); qTimer = null; if (world) { world.destroy(); world = null } }
 
 const r = computed(() => d.value && d.value.resultado)
 const vw = computed(() => r.value && r.value.van_westendorp)
@@ -212,8 +253,10 @@ async function crear() {
 async function cargar() {
   try {
     const res = await service.get('/api/estudio/' + props.id)
+    const first = !d.value
     d.value = res.data; loadErr.value = ''
-    if (d.value.status === 'running') timer = setTimeout(cargar, 3000)
+    await nextTick(); syncWorld(first)
+    if (d.value.status === 'running') timer = setTimeout(cargar, 2000)
     else { await nextTick(); dibujar() }
   } catch (e) { loadErr.value = 'No se pudo cargar el estudio: ' + (e.message || e) }
 }
@@ -240,8 +283,8 @@ watch(svg, el => { if (el && !ro) { ro = new ResizeObserver(dibujar); ro.observe
 
 async function cargarLista() { try { lista.value = (await service.get('/api/estudio/list')).data || [] } catch { lista.value = [] } }
 onMounted(() => { if (props.id) cargar(); else cargarLista() })
-watch(() => props.id, id => { clearTimeout(timer); d.value = null; if (id) cargar(); else cargarLista() })
-onBeforeUnmount(() => { clearTimeout(timer); ro && ro.disconnect() })
+watch(() => props.id, id => { clearTimeout(timer); stopWorld(); d.value = null; if (id) cargar(); else cargarLista() })
+onBeforeUnmount(() => { clearTimeout(timer); stopWorld(); ro && ro.disconnect() })
 </script>
 
 <style scoped>
@@ -274,6 +317,10 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FF6B35;outline-offset
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .list li{display:flex;flex-direction:column;border-bottom:1px solid #eee;padding-bottom:8px}
 .list a{color:#10202b;font-weight:600}
+.live.done{order:10}.people-sec{order:11}
+.live{display:flex;flex-direction:column;gap:10px}.live-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.live-head h2{margin:0}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#555}.legend2 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.live .bar{height:8px;background:#eee;border-radius:6px;overflow:hidden}.live .bar span{display:block;height:100%;background:#FF6B35;transition:width .5s}
 .prog .bar{height:10px;background:#eee;border-radius:6px;overflow:hidden}.prog .bar span{display:block;height:100%;background:#FF6B35;transition:width .5s}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
 .kpi{display:flex;flex-direction:column;gap:6px}
