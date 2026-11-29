@@ -1,0 +1,30 @@
+{
+  "zh": {
+    "label": "中文",
+    "llmInstruction": "请使用中文回答。"
+  },
+  "en": {
+    "label": "English",
+    "llmInstruction": "Please respond in English."
+  },
+  "es": {
+    "label": "Español (Chile)",
+    "llmInstruction": "Responde siempre en español de Chile, claro y profesional. Salvo que el material indique otro país, asume que el escenario ocurre en Chile: usa nombres, instituciones, medios, regiones, comunas, modismos moderados y referencias culturales chilenas, y montos en pesos chilenos (CLP)."
+  },
+  "fr": {
+    "label": "Français",
+    "llmInstruction": "Veuillez répondre en français."
+  },
+  "pt": {
+    "label": "Português",
+    "llmInstruction": "Por favor, responda em português."
+  },
+  "ru": {
+    "label": "Русский",
+    "llmInstruction": "Пожалуйста, отвечайте на русском языке."
+  },
+  "de": {
+    "label": "Deutsch",
+    "llmInstruction": "Bitte antworten Sie auf Deutsch."
+  }
+}

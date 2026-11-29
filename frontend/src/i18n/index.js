@@ -1,0 +1,33 @@
+import { createI18n } from 'vue-i18n'
+import languages from '../../../locales/languages.json'
+import BRAND from '../brand'
+
+const localeFiles = import.meta.glob('../../../locales/!(languages).json', { eager: true })
+
+const messages = {}
+const availableLocales = []
+
+for (const path in localeFiles) {
+  const key = path.match(/\/([^/]+)\.json$/)[1]
+  if (languages[key]) {
+    // Reemplaza los nombres de marca en los textos por el definido en brand.js
+    messages[key] = JSON.parse(
+      JSON.stringify(localeFiles[path].default)
+        .replace(/Cardumen/g, BRAND.name)
+        .replace(/MiroFish/g, BRAND.name)
+    )
+    availableLocales.push({ key, label: languages[key].label })
+  }
+}
+
+const savedLocale = localStorage.getItem('locale') || 'es'
+
+const i18n = createI18n({
+  legacy: false,
+  locale: savedLocale,
+  fallbackLocale: 'es',
+  messages
+})
+
+export { availableLocales }
+export default i18n

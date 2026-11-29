@@ -1,0 +1,13 @@
+services:
+  cardumen:
+    # Construye la imagen desde este mismo código (tu versión en español)
+    build: .
+    container_name: cardumen
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"   # interfaz web
+      - "5001:5001"   # API
+    restart: unless-stopped
+    volumes:
+      - ./backend/uploads:/app/backend/uploads

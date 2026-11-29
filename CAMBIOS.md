@@ -1,0 +1,21 @@
+# Cambios respecto de MiroFish
+
+Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de indicar que el trabajo fue modificado y cuándo.
+
+**Proyecto original:** MiroFish — https://github.com/666ghj/MiroFish (AGPL-3.0)
+**Versión modificada:** Cardumen — noviembre de 2026
+
+## Modificaciones
+
+- `locales/es.json`: nueva traducción completa de la interfaz al español.
+- `locales/languages.json`: instrucción para la IA en español de Chile con contexto chileno.
+- `frontend/src/i18n/index.js`, `frontend/index.html`, `backend/app/utils/locale.py`: español como idioma por defecto; la marca se toma de `brand.js`.
+- `frontend/src/brand.js` (nuevo): nombre comercial, enlace al código fuente y crédito al original.
+- `frontend/src/main.js`, `frontend/src/views/*.vue`: barra superior, logo y enlaces leen la marca desde `brand.js`; se agrega crédito visible a MiroFish.
+- `frontend/src/assets/logo/cardumen_logo.svg` (nuevo): logo propio.
+- `frontend/src/components/Step3Simulation.vue`, `Step4Report.vue`, `Step5Interaction.vue`: textos visibles que estaban en chino, traducidos.
+- `backend/app/services/simulation_config_generator.py`: horarios de actividad adaptados a Chile.
+- `backend/app/services/oasis_profile_generator.py`: países por defecto de Latinoamérica; país por defecto "Chile".
+- `backend/app/services/report_agent.py`, `zep_tools.py`: ejemplos e instrucciones adaptados (X en vez de Weibo; citas en español).
+- `backend/app/config.py`: mensajes de error de configuración en español.
+- `.env.example`, `docker-compose.yml`, `package.json`, `README.md`: configuración y documentación en español; Docker construye desde el código local.

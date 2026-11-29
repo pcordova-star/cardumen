@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" role="img" aria-label="Logo">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B3C5D"/>
+      <stop offset="1" stop-color="#1F7A8C"/>
+    </linearGradient>
+    <g id="fish">
+      <path d="M0 0 C 10 -9, 26 -9, 34 0 C 26 9, 10 9, 0 0 Z M34 0 L 44 -8 L 44 8 Z"/>
+    </g>
+  </defs>
+  <rect width="500" height="320" rx="24" fill="url(#sea)"/>
+  <g fill="#FF6B35">
+    <use href="#fish" transform="translate(40 160) scale(2.2)"/>
+  </g>
+  <g fill="#E6F4F1" opacity="0.92" transform="translate(165 10)">
+    <use href="#fish" transform="translate(70 70)"/>
+    <use href="#fish" transform="translate(130 95) scale(1.1)"/>
+    <use href="#fish" transform="translate(95 135) scale(0.9)"/>
+    <use href="#fish" transform="translate(170 140) scale(1.2)"/>
+    <use href="#fish" transform="translate(60 185) scale(0.8)"/>
+    <use href="#fish" transform="translate(140 190) scale(1)"/>
+    <use href="#fish" transform="translate(210 105) scale(0.95)"/>
+    <use href="#fish" transform="translate(220 185) scale(1.15)"/>
+    <use href="#fish" transform="translate(110 235) scale(0.85)"/>
+    <use href="#fish" transform="translate(195 240) scale(0.9)"/>
+    <use href="#fish" transform="translate(250 145) scale(1)"/>
+    <use href="#fish" transform="translate(40 125) scale(0.7)"/>
+    <use href="#fish" transform="translate(265 230) scale(0.75)"/>
+    <use href="#fish" transform="translate(260 70) scale(0.8)"/>
+  </g>
+  <circle cx="55" cy="156" r="2.8" fill="#0B3C5D"/>
+</svg>
