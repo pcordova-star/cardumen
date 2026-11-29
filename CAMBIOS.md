@@ -32,3 +32,4 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - `LandingInfo.vue`: caso de uso "Clima laboral y gestión del cambio" con advertencia de datos personales.
 - `estudio_producto.py`, `EstudioView.vue`: modalidad de pago (único, mensual, trimestral, semestral, anual, por uso, comisión %) y condiciones del precio; paneles para clientes empresa.
 - `engine.js` (modo en vivo), `EstudioView.vue`: el Estudio de producto muestra la plaza pixelada en vivo mientras el panel responde (entran, esperan en gris y hablan con su respuesta).
+- `MundoView.vue`, `Step3Simulation.vue`: Vista Mundo **en vivo** mientras la simulación social corre (botón "Ver en vivo").

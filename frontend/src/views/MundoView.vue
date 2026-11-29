@@ -22,7 +22,13 @@
           </div>
           <div class="hud">{{ clock }}</div>
         </div>
-        <div class="ctrl">
+        <div class="ctrl" v-if="live">
+          <span class="livebadge">● EN VIVO</span>
+          <span class="muted">{{ ended ? 'La simulación terminó.' : 'Los agentes hablan a medida que la simulación avanza.' }}</span>
+          <button v-if="ended" class="b main" @click="reload">▶ VER REPETICIÓN</button>
+          <div class="bar"><span :style="{ width: (progress * 100) + '%' }"></span></div>
+        </div>
+        <div class="ctrl" v-else>
           <button class="b main" @click="toggle">{{ playing ? '❚❚ PAUSA' : (ended ? '▶ REPETIR' : (started ? '▶ SEGUIR' : '▶ INICIAR')) }}</button>
           <button v-for="s in [1,2,4]" :key="s" class="b" :aria-pressed="speed === s" @click="setSpeed(s)">{{ s }}x</button>
           <button class="b" @click="reset" aria-label="Reiniciar">↺</button>
@@ -76,7 +82,7 @@
 <script setup>
 import { ref, reactive, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { getSimulation, getSimulationConfig, getSimulationProfiles, getSimulationActions } from '../api/simulation'
+import { getSimulation, getSimulationConfig, getSimulationProfiles, getSimulationActions, getRunStatus } from '../api/simulation'
 import { startWorld, STANCE_COLOR } from '../mundo/engine'
 
 const props = defineProps({ simulationId: String })
@@ -87,6 +93,8 @@ const events = ref([]), feed = ref([]), who = ref(null)
 const clock = ref(''), progress = ref(0), playing = ref(false), ended = ref(false), started = ref(false), speed = ref(1)
 const cnt = reactive({ post: 0, com: 0, like: 0 }), tone = reactive({ supportive: 0, neutral: 0, opposing: 0 })
 let world = null, k = 0
+let liveTimer = null, talkTimer = null, seen = 0, liveQueue = []
+const live = ref(false)
 
 const color = s => STANCE_COLOR[s] || '#888'
 const stanceLabel = s => ({ supportive: 'A favor', opposing: 'En contra', neutral: 'Neutral', observer: 'Observa' }[s] || 'Sin postura')
@@ -112,6 +120,47 @@ onMounted(async () => {
       bio: (profiles[i]?.bio || profiles[i]?.persona || '').slice(0, 260)
     }))
     const idx = new Map((config.agent_configs || []).map((a, i) => [a.agent_id ?? i, i]))
+    const toEvent = a => ({
+      platform: a.platform === 'twitter' ? 'X' : 'R',
+      hour: startHour + (a.round_num || 0) * mpr / 60,
+      agent: idx.get(a.agent_id),
+      type: TYPES[a.action_type],
+      text: String(a.action_args?.content || a.action_args?.quote_content || a.action_args?.post_content || ''),
+      author: a.action_args?.post_author_name || a.action_args?.comment_author_name || ''
+    })
+    const run = await getRunStatus(props.simulationId).catch(() => null)
+    const rs = run?.data || {}
+    if (rs.runner_status === 'running' && !(rs.twitter_completed && rs.reddit_completed)) {
+      // ---- Simulación en curso: mundo en vivo ----
+      live.value = true; loading.value = false; events.value = [{ live: true }]
+      await nextTick()
+      world = startWorld(stage.value, agents, [], { onSelect: a => { who.value = a } }, { live: true, max: agents.length })
+      const poll = async () => {
+        try {
+          const acts = ((await getSimulationActions(props.simulationId, { limit: 5000 })).data?.actions || [])
+          for (; seen < acts.length; seen++) {
+            const a = acts[seen]
+            // solo acciones de la corrida actual (el historial puede tener corridas anteriores)
+            if (TYPES[a.action_type] && idx.has(a.agent_id) && (!rs.started_at || (a.timestamp || '') >= rs.started_at)) liveQueue.push(toEvent(a))
+          }
+          const st = (await getRunStatus(props.simulationId)).data || {}
+          clock.value = `RONDA ${st.current_round || 0} / ${st.total_rounds || '?'}`
+          progress.value = (st.progress_percent || 0) / 100
+          if (st.runner_status !== 'running' || (st.twitter_completed && st.reddit_completed)) { ended.value = true; clearInterval(liveTimer); liveTimer = null }
+        } catch { /* reintenta en el siguiente ciclo */ }
+      }
+      await poll(); liveTimer = setInterval(poll, 4000)
+      talkTimer = setInterval(() => {
+        const ev = liveQueue.shift(); if (!ev || !world) return
+        const a = agents[ev.agent]; cnt[ev.type]++
+        if (ev.type !== 'like') {
+          const kk = a.stance === 'observer' ? 'neutral' : (a.stance in tone ? a.stance : 'neutral'); tone[kk]++
+          world.say(ev.agent, ev.text, { platform: ev.platform, label: ev.platform === 'X' ? 'PUBLICA' : 'EN EL FORO' })
+          feed.value.unshift({ k: k++, clock: clock.value, platform: ev.platform, type: ev.type, name: a.name, stance: a.stance, text: ev.text })
+        }
+      }, 1400)
+      return
+    }
     events.value = (act.data?.actions || [])
       .filter(a => TYPES[a.action_type] && idx.has(a.agent_id))
       .map(a => ({
@@ -136,9 +185,10 @@ onMounted(async () => {
     error.value = e.message || String(e); loading.value = false
   }
 })
-onBeforeUnmount(() => world && world.destroy())
+onBeforeUnmount(() => { clearInterval(liveTimer); clearInterval(talkTimer); world && world.destroy() })
 
 function toggle() { if (!world) return; if (ended.value) feed.value = []; world.toggle(); started.value = true }
+function reload() { window.location.reload() }
 function setSpeed(s) { speed.value = s; world && world.setSpeed(s) }
 function reset() { if (!world) return; world.reset(); feed.value = []; started.value = false }
 </script>
@@ -170,6 +220,8 @@ h1 b{color:var(--acc)}
 .b[aria-pressed=true]{background:#10202b;color:#fff}
 .bar{flex:1 1 160px;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
 .bar span{display:block;height:100%;background:var(--acc)}
+.livebadge{font:700 13px/1 'JetBrains Mono',monospace;color:#d6336c;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.35}}
+.muted{color:var(--muted);font-size:14px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--muted)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 aside{display:flex;flex-direction:column;gap:14px}

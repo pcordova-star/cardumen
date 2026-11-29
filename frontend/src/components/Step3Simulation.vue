@@ -91,11 +91,13 @@
       </div>
 
       <div class="action-controls">
-        <button
-          v-if="phase === 2"
+        <a
+          v-if="phase >= 1"
           class="action-btn"
-          @click="router.push({ name: 'Mundo', params: { simulationId } })"
-        >🎮 Vista Mundo</button>
+          :href="router.resolve({ name: 'Mundo', params: { simulationId } }).href"
+          target="_blank"
+          rel="noopener"
+        >🎮 {{ phase === 1 ? 'Ver en vivo' : 'Vista Mundo' }}</a>
         <button 
           class="action-btn primary"
           :disabled="phase !== 2 || isGeneratingReport"
