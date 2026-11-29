@@ -23,7 +23,17 @@ Sube un documento (una noticia, un proyecto de ley, un informe, un plan de campa
 2. **Clave de Zep** (memoria de los agentes): [app.getzep.com](https://app.getzep.com) → cuenta gratis → API Key.
 3. Un computador o servidor con **Docker** (la forma más fácil), o bien Python 3.11+ y Node.js 18+.
 
-## Instalación rápida (con Docker)
+## En Windows: doble clic (recomendado)
+
+1. Instala y abre **Docker Desktop** (gratis): https://www.docker.com/products/docker-desktop/
+2. Haz doble clic en **`iniciar-cardumen.bat`**.
+   - La primera vez te abrirá el archivo `.env` para que pegues tus claves y elijas una **contraseña** (`CARDUMEN_PASSWORD`).
+   - La primera construcción tarda 15–30 minutos; las siguientes, segundos.
+3. Se abre **http://localhost:5001** en tu navegador (usuario `cardumen` + tu contraseña).
+4. En la ventana negra aparece un enlace **https://….trycloudflare.com**: ese es tu enlace público, gratis, para mostrarle Cardumen a un cliente desde cualquier lugar. Funciona mientras el computador esté encendido y esa ventana abierta; cambia cada vez que reinicias.
+5. Para apagar todo: **`detener-cardumen.bat`**.
+
+## Instalación rápida (con Docker, Mac/Linux)
 
 ```bash
 # 1. Entra a la carpeta del proyecto
@@ -37,14 +47,14 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Abre **http://localhost:3000** en el navegador. La API queda en el puerto 5001.
+Abre **http://localhost:5001** en el navegador (interfaz y API en el mismo puerto).
 
 ## Instalación sin Docker
 
 ```bash
 cp .env.example .env          # y completa tus claves
 npm run setup:all             # instala dependencias (Node + Python con uv)
-npm run dev                   # inicia interfaz (3000) y API (5001)
+npm run dev                   # modo desarrollo: interfaz (3000) y API (5001)
 ```
 
 Necesitas tener instalado [uv](https://docs.astral.sh/uv/) para la parte Python.

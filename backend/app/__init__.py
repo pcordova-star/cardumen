@@ -71,7 +71,45 @@ def create_app(config_class=Config):
     # 健康检查
     @app.route('/health')
     def health():
-        return {'status': 'ok', 'service': 'MiroFish Backend'}
+        return {'status': 'ok', 'service': 'Cardumen Backend'}
+
+    # ===== Cardumen: protección con contraseña (opcional) =====
+    # Si CARDUMEN_PASSWORD está definida, todo el sitio pide usuario y contraseña
+    # (usuario: CARDUMEN_USER, por defecto "cardumen"). Evita que desconocidos
+    # usen el servicio y gasten tus créditos de IA cuando lo publicas en internet.
+    _password = os.environ.get('CARDUMEN_PASSWORD', '').strip()
+    _user = os.environ.get('CARDUMEN_USER', 'cardumen').strip()
+    if _password:
+        import hmac
+        from flask import Response
+
+        @app.before_request
+        def _require_password():
+            if request.path == '/health' or request.method == 'OPTIONS':
+                return None
+            auth = request.authorization
+            if auth and hmac.compare_digest(auth.username or '', _user) \
+                    and hmac.compare_digest(auth.password or '', _password):
+                return None
+            return Response('Acceso restringido', 401,
+                            {'WWW-Authenticate': 'Basic realm="Cardumen", charset="UTF-8"'})
+
+    # ===== Cardumen: servir la interfaz web desde el mismo puerto =====
+    # Con SERVE_FRONTEND=1 Flask entrega la interfaz ya compilada (frontend/dist),
+    # así todo funciona en un solo puerto (útil para publicar con un túnel).
+    if os.environ.get('SERVE_FRONTEND', '').lower() in ('1', 'true', 'yes'):
+        from flask import send_from_directory, abort
+        dist_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'dist'))
+
+        @app.route('/', defaults={'path': ''})
+        @app.route('/<path:path>')
+        def _frontend(path):
+            if path.startswith('api/'):
+                abort(404)
+            full = os.path.join(dist_dir, path)
+            if path and os.path.isfile(full):
+                return send_from_directory(dist_dir, path)
+            return send_from_directory(dist_dir, 'index.html')
     
     if should_log_startup:
         logger.info("MiroFish Backend 启动完成")

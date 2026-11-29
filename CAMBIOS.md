@@ -20,3 +20,7 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - `backend/app/config.py`: mensajes de error de configuración en español.
 - `.env.example`, `docker-compose.yml`, `package.json`, `README.md`: configuración y documentación en español; Docker construye desde el código local.
 - `backend/scripts/run_parallel_simulation.py`, `run_twitter_simulation.py`, `run_reddit_simulation.py`: el reloj simulado parte a las 8:00 (configurable con `time_config.start_hour`) en vez de medianoche. Antes, las simulaciones cortas transcurrían de madrugada y ningún agente actuaba.
+- `backend/app/__init__.py`: modo de un solo puerto (`SERVE_FRONTEND=1`) y protección con contraseña opcional (`CARDUMEN_PASSWORD`).
+- `frontend/src/api/index.js`: en producción la interfaz usa el mismo origen para la API.
+- `Dockerfile`, `docker-compose.yml`: imagen de producción en un solo puerto (5001).
+- `iniciar-cardumen.bat`, `detener-cardumen.bat` (nuevos): inicio en Windows con enlace público gratuito vía Cloudflare Tunnel.
