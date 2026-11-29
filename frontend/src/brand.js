@@ -11,7 +11,7 @@ export const BRAND = {
   // Enlace al código fuente de TU versión (obligatorio por la licencia AGPL-3.0:
   // quienes usen el servicio deben poder descargar el código).
   // Cámbialo por tu repositorio público cuando lo publiques.
-  sourceUrl: 'https://github.com/TU-USUARIO/cardumen',
+  sourceUrl: 'https://github.com/pcordova-star/cardumen',
 
   // Proyecto original en el que se basa (crédito exigido por la licencia)
   upstreamName: 'MiroFish',
