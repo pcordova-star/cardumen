@@ -28,3 +28,4 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - `frontend/src/components/LandingInfo.vue`, `frontend/src/mundo/demo.js`, `frontend/src/mundo/mundo.css` (nuevos), `Home.vue`, `locales/es.json`: portada ampliada con demo animada, casos de uso con ejemplos de un clic, qué entrega y límites; textos del inicio más realistas.
 - `brand.js`, vistas y `App.vue`: firma "by Paulo Córdova" junto a la marca (configurable en `author`).
 - `frontend/src/assets/logo/cardumen_logo.svg`: logo animado (el cardumen nada, colas que se mueven, burbujas).
+- `backend/app/services/estudio_producto.py`, `backend/app/api/estudio.py` (nuevos), `frontend/src/views/EstudioView.vue` (nuevo), registro de rutas y enlaces: **Estudio de producto**, pre-test con panel de consumidores simulados (intención de compra, reacción al precio, Van Westendorp, objeciones).

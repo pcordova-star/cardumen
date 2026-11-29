@@ -5,6 +5,7 @@
       <div class="nav-brand">{{ $brand.name.toUpperCase() }}<small v-if="$brand.author" class="by-author">by {{ $brand.author }}</small></div>
       <div class="nav-links">
         <LanguageSwitcher />
+        <a href="#" class="github-link" @click.prevent="router.push('/estudio')">Estudio de producto</a>
         <a :href="$brand.sourceUrl" target="_blank" class="github-link">
           {{ $t('nav.visitGithub') }} <span class="arrow">↗</span>
         </a>

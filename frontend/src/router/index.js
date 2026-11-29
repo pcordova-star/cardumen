@@ -6,6 +6,7 @@ import SimulationRunView from '../views/SimulationRunView.vue'
 import ReportView from '../views/ReportView.vue'
 import InteractionView from '../views/InteractionView.vue'
 import MundoView from '../views/MundoView.vue'
+import EstudioView from '../views/EstudioView.vue'
 
 const routes = [
   {
@@ -47,6 +48,12 @@ const routes = [
     path: '/mundo/:simulationId',
     name: 'Mundo',
     component: MundoView,
+    props: true
+  },
+  {
+    path: '/estudio/:id?',
+    name: 'Estudio',
+    component: EstudioView,
     props: true
   }
 ]

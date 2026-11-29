@@ -38,6 +38,16 @@
       </div>
     </section>
 
+    <!-- Estudio de producto -->
+    <section class="block prod">
+      <div>
+        <span class="kicker">Nuevo · Estudio de producto</span>
+        <h2>¿Lo comprarían? ¿A ese precio?</h2>
+        <p class="lead">Describe tu producto, tu precio y tu público. Un panel de consumidores simulados te responde con intención de compra, sensibilidad al precio (Van Westendorp), objeciones y argumentos. Ideal como pre-test antes de invertir en una encuesta real.</p>
+        <button class="cta" @click="$router.push('/estudio')">Probar un producto →</button>
+      </div>
+    </section>
+
     <!-- Qué entrega -->
     <section class="block alt">
       <h2>Qué obtienes de cada simulación</h2>
@@ -129,6 +139,7 @@ h2{font:600 clamp(26px,3vw,38px)/1.1 'Space Grotesk',sans-serif;margin:10px 0 14
 .get{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--acc);padding-left:14px}
 .get b{font:600 17px/1.2 'Space Grotesk',sans-serif}
 .get span{font-size:14.5px;color:#555;line-height:1.5}
+.prod .lead{max-width:760px}
 .honest{max-width:820px}
 .honest p{font-size:17px;line-height:1.65;color:#333}
 @media(max-width:900px){.demo{grid-template-columns:minmax(0,1fr)}}
