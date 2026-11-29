@@ -122,7 +122,9 @@ export function startWorld(root, agentsIn, events, hooks = {}, opts = {}) {
     }
   }
   function bubble(a, txt, p, label) {
-    if (root.clientWidth < 600 || many) ov.querySelectorAll('.bub').forEach(x => x.remove())
+    // como máximo 1 globo en celular o con muchos agentes, y 3 en pantalla grande
+    const bs = ov.querySelectorAll('.bub'), maxB = (root.clientWidth < 600 || many) ? 1 : 3
+    for (let i = 0; i <= bs.length - maxB; i++) bs[i].remove()
     const d = document.createElement('div'); d.className = 'bub'
     const lim = root.clientWidth < 600 ? 70 : 120, short = txt.length > lim ? txt.slice(0, lim - 3) + '…' : txt
     d.innerHTML = `<i>${esc(label || (p === 'X' ? 'PUBLICA' : 'EN EL FORO'))}</i>${esc(short)}`
