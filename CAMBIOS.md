@@ -25,3 +25,4 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - `Dockerfile`, `docker-compose.yml`: imagen de producción en un solo puerto (5001).
 - `iniciar-cardumen.bat`, `detener-cardumen.bat` (nuevos): inicio en Windows con enlace público gratuito vía Cloudflare Tunnel.
 - `frontend/src/mundo/engine.js`, `frontend/src/views/MundoView.vue` (nuevos), `router/index.js`, `Step3Simulation.vue`, `Step4Report.vue`: **Vista Mundo**, repetición visual en pixel art de cualquier simulación (ruta `/mundo/<id>`), con botones de acceso desde la simulación y el informe.
+- `frontend/src/components/LandingInfo.vue`, `frontend/src/mundo/demo.js`, `frontend/src/mundo/mundo.css` (nuevos), `Home.vue`, `locales/es.json`: portada ampliada con demo animada, casos de uso con ejemplos de un clic, qué entrega y límites; textos del inicio más realistas.

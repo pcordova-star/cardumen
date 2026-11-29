@@ -1,0 +1,14 @@
+/* Estilos compartidos de la Vista Mundo (globos, etiquetas, corazones) */
+.mstage{position:relative;aspect-ratio:384/216;width:100%;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px #0004;background:#3f7d3a}
+.mstage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.mstage .ov{position:absolute;inset:0;pointer-events:none}
+.mstage .tag{position:absolute;transform:translate(-50%,-100%);font:700 10px/1 'JetBrains Mono',monospace;color:#fff;padding:3px 5px;border-radius:3px;white-space:nowrap;pointer-events:auto;cursor:pointer;border:0}
+.mstage .tag.quiet{opacity:0;transition:opacity .3s}
+.mstage .tag.quiet.talk,.mstage .tag.quiet:hover{opacity:1}
+.mstage .bub{position:absolute;transform:translate(-50%,calc(-100% - 22px));max-width:min(240px,38%);background:#fff;color:#10202b;font:600 12px/1.35 Inter,sans-serif;padding:7px 9px;border-radius:8px;border:2px solid #10202b;box-shadow:3px 3px 0 #10202b55;z-index:2;text-align:left}
+.mstage .bub.down{transform:translate(-50%,10px)}
+.mstage .bub i{font-style:normal;font:700 9px/1 'JetBrains Mono',monospace;display:block;margin-bottom:3px;color:#566572}
+.mstage .heart{position:absolute;font:700 16px/1 monospace;color:#d6336c;transform:translate(-50%,-50%);transition:left 1.1s linear,top 1.1s linear,opacity .4s}
+.mstage .zone{position:absolute;font:700 clamp(8px,1.1vw,12px)/1 'JetBrains Mono',monospace;color:#fff;background:#0009;padding:4px 7px;border-radius:4px}
+.mstage .hud{position:absolute;left:10px;top:10px;font:700 clamp(11px,1.5vw,16px)/1 'JetBrains Mono',monospace;color:#fff;background:#0b3c5dd9;padding:7px 9px;border-radius:6px}
+@media(max-width:600px){.mstage .tag{font-size:8px;padding:2px 3px}.mstage .bub{font-size:10.5px;max-width:60%}.mstage .zone{display:none}}

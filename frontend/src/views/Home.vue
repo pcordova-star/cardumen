@@ -56,8 +56,11 @@
         </div>
       </section>
 
+      <!-- Cardumen: qué es, demo animada y casos de uso -->
+      <LandingInfo @use-example="useExample" @go-start="goStart" />
+
       <!-- 下半部分：双栏布局 -->
-      <section class="dashboard-section">
+      <section class="dashboard-section" ref="startSection" id="crear">
         <!-- 左栏：状态与步骤 -->
         <div class="left-panel">
           <div class="panel-header">
@@ -218,6 +221,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import HistoryDatabase from '../components/HistoryDatabase.vue'
+import LandingInfo from '../components/LandingInfo.vue'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
 const router = useRouter()
@@ -229,6 +233,11 @@ const formData = ref({
 
 // 文件列表
 const files = ref([])
+
+// Cardumen: usar un ejemplo de la portada y bajar al formulario
+const startSection = ref(null)
+const goStart = () => startSection.value && startSection.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
+const useExample = (text) => { formData.value.simulationRequirement = text; goStart() }
 
 // 状态
 const loading = ref(false)
@@ -361,6 +370,11 @@ const startSimulation = () => {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .navbar { height: auto; min-height: 60px; padding: 10px 16px; gap: 8px; flex-wrap: wrap; }
+  .nav-links { flex-wrap: wrap; justify-content: flex-end; gap: 6px 12px; font-size: 12px; }
 }
 
 .github-link {
