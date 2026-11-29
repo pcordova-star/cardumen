@@ -53,7 +53,7 @@ REM --- 4. Tunel publico gratis (Cloudflare) ---
 where cloudflared >nul 2>&1
 if errorlevel 1 (
   echo Instalando cloudflared, el tunel gratuito de Cloudflare...
-  winget install --id Cloudflare.cloudflared -e --accept-source-agreements --accept-package-agreements
+  winget install --id Cloudflare.cloudflared -e --source winget --accept-source-agreements --accept-package-agreements
   echo.
   echo [!] Cierra esta ventana y vuelve a ejecutar iniciar-cardumen.bat para activar el enlace publico.
   pause
