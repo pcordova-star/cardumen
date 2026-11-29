@@ -19,10 +19,22 @@
         <form class="card form" @submit.prevent="crear">
           <label>Producto o servicio<input v-model="f.producto" required maxlength="200" placeholder="Ej: Kombucha artesanal Cardo 500 ml"></label>
           <label>Descripción<textarea v-model="f.descripcion" required rows="4" placeholder="Qué es, qué lo hace distinto, formato, dónde se vende…"></textarea></label>
+          <label>Modalidad de pago
+            <select v-model="f.modalidad">
+              <option value="unico">Pago único</option>
+              <option value="mensual">Suscripción mensual</option>
+              <option value="trimestral">Plan trimestral</option>
+              <option value="semestral">Plan semestral</option>
+              <option value="anual">Suscripción anual</option>
+              <option value="uso">Por uso o por servicio</option>
+              <option value="comision">Comisión por resultado (%)</option>
+            </select>
+          </label>
           <div class="row">
-            <label>Precio sugerido<input v-model.number="f.precio" type="number" min="1" step="any" required placeholder="3490"></label>
-            <label>Moneda<select v-model="f.moneda"><option>CLP</option><option>UF</option><option>USD</option></select></label>
+            <label>{{ f.modalidad === 'comision' ? 'Comisión sugerida (%)' : 'Precio sugerido' + sufijo(f.modalidad) }}<input v-model.number="f.precio" type="number" min="0.01" step="any" required :placeholder="f.modalidad === 'comision' ? '8' : '3490'"></label>
+            <label v-if="f.modalidad !== 'comision'">Moneda<select v-model="f.moneda"><option>CLP</option><option>UF</option><option>USD</option></select></label>
           </div>
+          <label>Condiciones del precio <span class="opt">(opcional)</span><input v-model="f.detalle_precio" maxlength="500" placeholder="Ej: 14 días gratis, plan anual con 2 meses de regalo, sin permanencia…"></label>
           <label>Público objetivo<textarea v-model="f.publico" required rows="3" placeholder="Edad, zona, nivel socioeconómico, hábitos de compra…"></textarea></label>
           <label>Competencia o alternativas <span class="opt">(opcional)</span><textarea v-model="f.competencia" rows="2" placeholder="Qué usan hoy y a qué precio"></textarea></label>
           <label>Datos reales de la zona o del mercado <span class="opt">(opcional, muy recomendado)</span><textarea v-model="f.contexto" rows="3" placeholder="Ej: datos del Censo de la comuna, ingresos promedio, resultados de una encuesta propia…"></textarea></label>
@@ -39,7 +51,7 @@
           <p v-if="!lista.length" class="muted">Todavía no hay estudios.</p>
           <ul class="list">
             <li v-for="e in lista" :key="e.id"><a href="#" @click.prevent="router.push('/estudio/' + e.id)">{{ e.producto }}</a>
-              <span class="muted">{{ fmt(e.precio, e.moneda) }} · {{ (e.created_at || '').replace('T', ' ').slice(0, 16) }} · {{ e.status === 'completed' ? 'listo' : e.status === 'failed' ? 'falló' : e.progress + '%' }}</span></li>
+              <span class="muted">{{ fmtP(e.precio, e) }} · {{ (e.created_at || '').replace('T', ' ').slice(0, 16) }} · {{ e.status === 'completed' ? 'listo' : e.status === 'failed' ? 'falló' : e.progress + '%' }}</span></li>
           </ul>
         </aside>
       </div>
@@ -51,7 +63,8 @@
       <template v-else-if="d">
         <header class="head">
           <span class="kicker">Estudio de producto · panel simulado de {{ d.input.n }} personas</span>
-          <h1>{{ d.input.producto }} <span class="price">{{ fmt(d.input.precio, d.input.moneda) }}</span></h1>
+          <h1>{{ d.input.producto }} <span class="price">{{ fmtP(d.input.precio, d.input) }}</span></h1>
+          <p v-if="d.input.detalle_precio" class="muted">Condiciones: {{ d.input.detalle_precio }}</p>
           <p class="warn">Pre-test exploratorio con consumidores <b>simulados</b> por IA. Las personas reales suelen declarar más intención de compra de la que luego concretan, y la IA tiende a exagerar ese sesgo. Usa estos resultados para comparar versiones y elegir qué validar con personas reales, no como pronóstico de ventas.</p>
         </header>
 
@@ -65,7 +78,7 @@
             <div class="card kpi"><b>{{ r.intencion.top2 }}%</b><span>lo compraría<br><small>("probablemente" + "definitivamente sí")</small></span></div>
             <div class="card kpi"><b>{{ r.intencion.top1 }}%</b><span>definitivamente<br>lo compraría</span></div>
             <div class="card kpi"><b>{{ r.precio.caro_pct }}%</b><span>encuentra caro<br>el precio sugerido</span></div>
-            <div class="card kpi" v-if="vw && vw.opp"><b>{{ fmt(vw.opp, d.input.moneda) }}</b><span>precio óptimo<br><small>(Van Westendorp)</small></span></div>
+            <div class="card kpi" v-if="vw && vw.opp"><b>{{ fmtP(vw.opp, d.input) }}</b><span>precio óptimo<br><small>(Van Westendorp)</small></span></div>
           </section>
 
           <section class="card" v-if="r.resumen && r.resumen.conclusion">
@@ -84,7 +97,7 @@
               </div>
             </section>
             <section class="card">
-              <h2>Reacción al precio de {{ fmt(d.input.precio, d.input.moneda) }}</h2>
+              <h2>Reacción al precio de {{ fmtP(d.input.precio, d.input) }}</h2>
               <div v-for="k in ['muy barato','barato','justo','caro','muy caro']" :key="k" class="hrow">
                 <span class="lab cap">{{ k }}</span>
                 <span class="track"><span :style="{ width: pctN(r.precio.reaccion[k] || 0) + '%', background: priceColor[k] }"></span></span>
@@ -101,10 +114,10 @@
               <span><i style="background:#f08c00"></i>Caro</span><span><i style="background:#d6336c"></i>Muy caro</span>
             </div>
             <div class="vwnums">
-              <div><small>Mínimo aceptable</small><b>{{ fmt(vw.pmc, d.input.moneda) }}</b></div>
-              <div><small>Óptimo</small><b>{{ fmt(vw.opp, d.input.moneda) }}</b></div>
-              <div><small>Indiferencia</small><b>{{ fmt(vw.ipp, d.input.moneda) }}</b></div>
-              <div><small>Máximo aceptable</small><b>{{ fmt(vw.pme, d.input.moneda) }}</b></div>
+              <div><small>Mínimo aceptable</small><b>{{ fmtP(vw.pmc, d.input) }}</b></div>
+              <div><small>Óptimo</small><b>{{ fmtP(vw.opp, d.input) }}</b></div>
+              <div><small>Indiferencia</small><b>{{ fmtP(vw.ipp, d.input) }}</b></div>
+              <div><small>Máximo aceptable</small><b>{{ fmtP(vw.pme, d.input) }}</b></div>
             </div>
           </section>
 
@@ -146,7 +159,7 @@ import service from '../api'
 
 const props = defineProps({ id: String })
 const router = useRouter()
-const f = reactive({ producto: '', descripcion: '', precio: null, moneda: 'CLP', publico: '', competencia: '', contexto: '', n: 30 })
+const f = reactive({ producto: '', descripcion: '', precio: null, moneda: 'CLP', modalidad: 'unico', detalle_precio: '', publico: '', competencia: '', contexto: '', n: 30 })
 const err = ref(''), sending = ref(false), lista = ref([])
 const d = ref(null), loadErr = ref(''), svg = ref(null)
 let timer = null
@@ -162,6 +175,14 @@ const segmentos = computed(() => {
 const intentColor = { 5: '#2f9e44', 4: '#94d82d', 3: '#e0a106', 2: '#f08c00', 1: '#d6336c' }
 const priceColor = { 'muy barato': '#2f9e44', barato: '#94d82d', justo: '#1c7ed6', caro: '#f08c00', 'muy caro': '#d6336c' }
 const pctN = v => r.value && r.value.n ? (v / r.value.n * 100) : 0
+const SUF = { unico: '', mensual: ' al mes', trimestral: ' cada 3 meses', semestral: ' cada 6 meses', anual: ' al año', uso: ' por uso', comision: '' }
+const sufijo = m => SUF[m] || ''
+// Precio con su modalidad (ej. "$15.000 al mes" o "8%")
+function fmtP(v, inp) {
+  if (!inp) return fmt(v)
+  if (inp.modalidad === 'comision') return (v === null || v === undefined || isNaN(v)) ? '—' : Number(v).toLocaleString('es-CL', { maximumFractionDigits: 1 }) + '%'
+  return fmt(v, inp.moneda) + sufijo(inp.modalidad)
+}
 function fmt(v, m) {
   if (v === null || v === undefined || isNaN(v)) return '—'
   const dec = m === 'CLP' ? 0 : 2
@@ -208,7 +229,7 @@ function dibujar() {
   let g = ''
   for (let k = 0; k <= 4; k++) { const y = Y(k / 4); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#ddd"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#777">${k * 25}%</text>` }
   const ticks = narrow ? 3 : 6
-  for (let k = 0; k <= ticks; k++) { const x = x0 + (x1 - x0) * k / ticks; g += `<text x="${X(x)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#777">${fmt(x, d.value.input.moneda)}</text>` }
+  for (let k = 0; k <= ticks; k++) { const x = x0 + (x1 - x0) * k / ticks; g += `<text x="${X(x)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#777">${d.value.input.modalidad === 'comision' ? (Math.round(x * 10) / 10) + '%' : fmt(x, d.value.input.moneda)}</text>` }
   const band = (v.pmc && v.pme) ? `<rect x="${X(v.pmc)}" y="${T}" width="${Math.max(0, X(v.pme) - X(v.pmc))}" height="${H - T - B}" fill="#1c7ed6" opacity=".08"/>` : ''
   const sug = d.value.input.precio
   const sugL = (sug >= x0 && sug <= x1) ? `<line x1="${X(sug)}" x2="${X(sug)}" y1="${T}" y2="${H - B}" stroke="#10202b" stroke-dasharray="4 3"/><text x="${X(sug) + 4}" y="${T + 12}" font-size="11" fill="#10202b">tu precio</text>` : ''

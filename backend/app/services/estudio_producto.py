@@ -45,6 +45,25 @@ REALISMO = (
 )
 
 
+MODALIDADES = {
+    'unico': ('pago único', ''),
+    'mensual': ('suscripción mensual', ' al mes'),
+    'trimestral': ('plan trimestral (pago cada 3 meses)', ' cada 3 meses'),
+    'semestral': ('plan semestral (pago cada 6 meses)', ' cada 6 meses'),
+    'anual': ('suscripción anual', ' al año'),
+    'uso': ('por uso o por servicio', ' por cada uso o servicio'),
+    'comision': ('comisión por resultado', ' (porcentaje sobre el monto obtenido)'),
+}
+
+
+def _precio_txt(inp: Dict[str, Any], valor: Optional[float] = None) -> str:
+    v = inp['precio'] if valor is None else valor
+    nombre, sufijo = MODALIDADES.get(inp.get('modalidad', 'unico'), MODALIDADES['unico'])
+    if inp.get('modalidad') == 'comision':
+        return f"{v:g}%{sufijo}"
+    return f"{v:,.0f} {inp['moneda']}{sufijo}".replace(',', '.')
+
+
 def _path(estudio_id: str) -> str:
     return os.path.join(ESTUDIOS_DIR, f'{estudio_id}.json')
 
@@ -81,6 +100,7 @@ def list_estudios() -> List[Dict[str, Any]]:
                     'producto': d.get('input', {}).get('producto'),
                     'precio': d.get('input', {}).get('precio'),
                     'moneda': d.get('input', {}).get('moneda'),
+                    'modalidad': d.get('input', {}).get('modalidad', 'unico'),
                 })
             except Exception:  # archivo a medio escribir o dañado
                 continue
@@ -109,6 +129,8 @@ def create_estudio(inp: Dict[str, Any]) -> Dict[str, Any]:
             'descripcion': descripcion[:4000],
             'precio': precio,
             'moneda': str(inp.get('moneda') or 'CLP')[:5],
+            'modalidad': inp.get('modalidad') if inp.get('modalidad') in MODALIDADES else 'unico',
+            'detalle_precio': str(inp.get('detalle_precio') or '')[:500],
             'publico': publico[:1500],
             'contexto': str(inp.get('contexto') or '')[:6000],
             'competencia': str(inp.get('competencia') or '')[:2000],
@@ -130,8 +152,11 @@ def _brief(inp: Dict[str, Any]) -> str:
     partes = [
         f"PRODUCTO: {inp['producto']}",
         f"DESCRIPCIÓN: {inp['descripcion']}",
-        f"PRECIO SUGERIDO: {inp['precio']:,.0f} {inp['moneda']}".replace(',', '.'),
+        f"MODALIDAD DE PAGO: {MODALIDADES.get(inp.get('modalidad', 'unico'), MODALIDADES['unico'])[0]}",
+        f"PRECIO SUGERIDO: {_precio_txt(inp)}",
     ]
+    if inp.get('detalle_precio'):
+        partes.append(f"CONDICIONES DEL PRECIO: {inp['detalle_precio']}")
     if inp.get('competencia'):
         partes.append(f"ALTERNATIVAS / COMPETENCIA: {inp['competencia']}")
     return '\n'.join(partes)
@@ -143,6 +168,8 @@ def _gen_personas(llm: LLMClient, inp: Dict[str, Any], cantidad: int, ya: int) -
         {'role': 'system', 'content': 'Eres un experto en investigación de mercados en Chile que arma paneles de consumidores representativos.'},
         {'role': 'user', 'content': (
             f"Crea {cantidad} personas distintas y realistas que pertenezcan a este público objetivo:\n{inp['publico']}\n{contexto}\n\n"
+            "Si el público son empresas u organizaciones, cada persona es quien decide la compra en una de ellas (dueño, gerente, "
+            "encargado): describe en 'perfil' el tamaño y rubro de su empresa y su presupuesto. "
             "Requisitos: diversidad de edad, género, comuna, grupo socioeconómico chileno (ABC1, C2, C3, D, E) e ingresos "
             "coherentes con su perfil. Incluye personas entusiastas, indiferentes y escépticas, y algunas con presupuesto ajustado. "
             f"No repitas nombres de un panel anterior de {ya} personas.\n\n"
@@ -172,12 +199,14 @@ def _entrevistar(llm: LLMClient, inp: Dict[str, Any], persona: Dict[str, Any]) -
         )},
     ]
     # Van Westendorp primero y SIN mostrar el precio sugerido (como en un estudio real, evita el anclaje)
-    sin_precio = '\n'.join(l for l in _brief(inp).split('\n') if not l.startswith('PRECIO SUGERIDO'))
+    sin_precio = '\n'.join(l for l in _brief(inp).split('\n') if not l.startswith(('PRECIO SUGERIDO', 'CONDICIONES DEL PRECIO')))
+    unidad = ('porcentajes de comisión (ej. 7.5 = 7,5%)' if inp.get('modalidad') == 'comision'
+              else f"montos exactos en {inp['moneda']}{MODALIDADES.get(inp.get('modalidad', 'unico'), MODALIDADES['unico'])[1]}")
     vw_msg = [
         {'role': 'system', 'content': quien + '\n' + REALISMO},
         {'role': 'user', 'content': (
             f"Te muestran este producto (todavía no sabes su precio):\n{sin_precio}\n\n"
-            f"Piensa en tu propio bolsillo y responde con montos exactos en {inp['moneda']} (no tienen que ser redondos). JSON: "
+            f"Piensa en tu propio bolsillo y responde con {unidad} (no tienen que ser redondos). JSON: "
             '{"vw_muy_barato":precio tan bajo que dudarías de la calidad, "vw_barato":precio que te parece una buena oferta, '
             '"vw_caro":precio que te parece caro pero aún lo considerarías, "vw_muy_caro":precio en el que ya no lo comprarías}'
         )},

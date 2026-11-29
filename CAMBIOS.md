@@ -30,3 +30,4 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - `frontend/src/assets/logo/cardumen_logo.svg`: logo animado (el cardumen nada, colas que se mueven, burbujas).
 - `backend/app/services/estudio_producto.py`, `backend/app/api/estudio.py` (nuevos), `frontend/src/views/EstudioView.vue` (nuevo), registro de rutas y enlaces: **Estudio de producto**, pre-test con panel de consumidores simulados (intención de compra, reacción al precio, Van Westendorp, objeciones).
 - `LandingInfo.vue`: caso de uso "Clima laboral y gestión del cambio" con advertencia de datos personales.
+- `estudio_producto.py`, `EstudioView.vue`: modalidad de pago (único, mensual, trimestral, semestral, anual, por uso, comisión %) y condiciones del precio; paneles para clientes empresa.
