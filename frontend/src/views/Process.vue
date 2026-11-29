@@ -2,7 +2,7 @@
   <div class="process-page">
     <!-- 顶部导航栏 -->
     <nav class="navbar">
-      <div class="nav-brand" @click="goHome">{{ $brand.name.toUpperCase() }}</div>
+      <div class="nav-brand" @click="goHome">{{ $brand.name.toUpperCase() }}<small v-if="$brand.author" class="by-author">by {{ $brand.author }}</small></div>
       
       <!-- 中间步骤指示器 -->
       <div class="nav-center">

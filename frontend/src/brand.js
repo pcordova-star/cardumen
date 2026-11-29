@@ -8,6 +8,9 @@ export const BRAND = {
   // Nombre comercial que se muestra en todo el sitio
   name: 'Cardumen',
 
+  // Firma que aparece junto al nombre (déjalo vacío '' para ocultarla)
+  author: 'Paulo Córdova',
+
   // Enlace al código fuente de TU versión (obligatorio por la licencia AGPL-3.0:
   // quienes usen el servicio deben poder descargar el código).
   // Cámbialo por tu repositorio público cuando lo publiques.

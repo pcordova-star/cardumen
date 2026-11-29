@@ -2,7 +2,7 @@
   <div class="home-container">
     <!-- 顶部导航栏 -->
     <nav class="navbar">
-      <div class="nav-brand">{{ $brand.name.toUpperCase() }}</div>
+      <div class="nav-brand">{{ $brand.name.toUpperCase() }}<small v-if="$brand.author" class="by-author">by {{ $brand.author }}</small></div>
       <div class="nav-links">
         <LanguageSwitcher />
         <a :href="$brand.sourceUrl" target="_blank" class="github-link">

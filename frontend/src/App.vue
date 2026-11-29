@@ -7,6 +7,10 @@
 </script>
 
 <style>
+/* Cardumen: firma junto a la marca */
+.by-author{display:inline-block;margin-left:10px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;opacity:.65;vertical-align:middle;white-space:nowrap}
+@media (max-width:600px){.by-author{display:block;margin:3px 0 0;font-size:10px}}
+
 /* 全局样式重置 */
 * {
   margin: 0;

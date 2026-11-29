@@ -4,29 +4,55 @@
       <stop offset="0" stop-color="#0B3C5D"/>
       <stop offset="1" stop-color="#1F7A8C"/>
     </linearGradient>
-    <g id="fish">
-      <path d="M0 0 C 10 -9, 26 -9, 34 0 C 26 9, 10 9, 0 0 Z M34 0 L 44 -8 L 44 8 Z"/>
-    </g>
+    <g id="body"><path d="M0 0 C 10 -9, 26 -9, 34 0 C 26 9, 10 9, 0 0 Z"/></g>
+    <g id="tail"><path d="M34 0 L 44 -8 L 44 8 Z"/></g>
   </defs>
+  <style>
+    /* Cardumen: el cardumen nada siguiendo al pez naranjo */
+    .school { animation: drift 7s ease-in-out infinite; }
+    .leader { animation: lead 7s ease-in-out infinite; }
+    .f { animation: bob 2.4s ease-in-out infinite; transform-box: fill-box; }
+    .t { animation: wag .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0% 50%; }
+    .leader .t { animation-duration: .35s; }
+    .bubble { animation: rise 4s linear infinite; opacity: 0; }
+    @keyframes drift { 0%,100% { transform: translate(0,0) } 50% { transform: translate(-14px,-6px) } }
+    @keyframes lead { 0%,100% { transform: translate(0,0) } 50% { transform: translate(-20px,8px) } }
+    @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+    @keyframes wag { from { transform: scaleY(1) skewY(-12deg) } to { transform: scaleY(.8) skewY(12deg) } }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 0 } 15% { opacity: .7 } 100% { transform: translateY(-120px); opacity: 0 } }
+    @media (prefers-reduced-motion: reduce) { .school, .leader, .f, .t, .bubble { animation: none } }
+  </style>
   <rect width="500" height="320" rx="24" fill="url(#sea)"/>
-  <g fill="#FF6B35">
-    <use href="#fish" transform="translate(40 160) scale(2.2)"/>
+
+  <g fill="#E6F4F1" opacity=".5">
+    <circle class="bubble" cx="70" cy="250" r="3" style="animation-delay:0s"/>
+    <circle class="bubble" cx="120" cy="270" r="2" style="animation-delay:1.3s"/>
+    <circle class="bubble" cx="430" cy="260" r="3" style="animation-delay:2.1s"/>
+    <circle class="bubble" cx="250" cy="280" r="2" style="animation-delay:3s"/>
   </g>
-  <g fill="#E6F4F1" opacity="0.92" transform="translate(165 10)">
-    <use href="#fish" transform="translate(70 70)"/>
-    <use href="#fish" transform="translate(130 95) scale(1.1)"/>
-    <use href="#fish" transform="translate(95 135) scale(0.9)"/>
-    <use href="#fish" transform="translate(170 140) scale(1.2)"/>
-    <use href="#fish" transform="translate(60 185) scale(0.8)"/>
-    <use href="#fish" transform="translate(140 190) scale(1)"/>
-    <use href="#fish" transform="translate(210 105) scale(0.95)"/>
-    <use href="#fish" transform="translate(220 185) scale(1.15)"/>
-    <use href="#fish" transform="translate(110 235) scale(0.85)"/>
-    <use href="#fish" transform="translate(195 240) scale(0.9)"/>
-    <use href="#fish" transform="translate(250 145) scale(1)"/>
-    <use href="#fish" transform="translate(40 125) scale(0.7)"/>
-    <use href="#fish" transform="translate(265 230) scale(0.75)"/>
-    <use href="#fish" transform="translate(260 70) scale(0.8)"/>
+
+  <!-- Pez líder -->
+  <g class="leader">
+    <g transform="translate(40 160) scale(2.2)" fill="#FF6B35">
+      <g class="f"><use href="#body"/><g class="t"><use href="#tail"/></g><circle cx="6.8" cy="-1.8" r="1.3" fill="#0B3C5D"/></g>
+    </g>
   </g>
-  <circle cx="55" cy="156" r="2.8" fill="#0B3C5D"/>
+
+  <!-- Cardumen -->
+  <g transform="translate(165 10)"><g class="school" fill="#E6F4F1" opacity="0.92">
+    <g transform="translate(70 70)"><g class="f" style="animation-delay:-.2s"><use href="#body"/><g class="t" style="animation-delay:-.1s"><use href="#tail"/></g></g></g>
+    <g transform="translate(130 95) scale(1.1)"><g class="f" style="animation-delay:-.9s"><use href="#body"/><g class="t" style="animation-delay:-.3s"><use href="#tail"/></g></g></g>
+    <g transform="translate(95 135) scale(0.9)"><g class="f" style="animation-delay:-1.4s"><use href="#body"/><g class="t" style="animation-delay:-.2s"><use href="#tail"/></g></g></g>
+    <g transform="translate(170 140) scale(1.2)"><g class="f" style="animation-delay:-.5s"><use href="#body"/><g class="t" style="animation-delay:-.4s"><use href="#tail"/></g></g></g>
+    <g transform="translate(60 185) scale(0.8)"><g class="f" style="animation-delay:-2s"><use href="#body"/><g class="t"><use href="#tail"/></g></g></g>
+    <g transform="translate(140 190)"><g class="f" style="animation-delay:-1.1s"><use href="#body"/><g class="t" style="animation-delay:-.15s"><use href="#tail"/></g></g></g>
+    <g transform="translate(210 105) scale(0.95)"><g class="f" style="animation-delay:-.7s"><use href="#body"/><g class="t" style="animation-delay:-.35s"><use href="#tail"/></g></g></g>
+    <g transform="translate(220 185) scale(1.15)"><g class="f" style="animation-delay:-1.8s"><use href="#body"/><g class="t" style="animation-delay:-.05s"><use href="#tail"/></g></g></g>
+    <g transform="translate(110 235) scale(0.85)"><g class="f" style="animation-delay:-.3s"><use href="#body"/><g class="t" style="animation-delay:-.25s"><use href="#tail"/></g></g></g>
+    <g transform="translate(195 240) scale(0.9)"><g class="f" style="animation-delay:-1.6s"><use href="#body"/><g class="t" style="animation-delay:-.45s"><use href="#tail"/></g></g></g>
+    <g transform="translate(250 145)"><g class="f" style="animation-delay:-2.2s"><use href="#body"/><g class="t" style="animation-delay:-.12s"><use href="#tail"/></g></g></g>
+    <g transform="translate(40 125) scale(0.7)"><g class="f" style="animation-delay:-1s"><use href="#body"/><g class="t" style="animation-delay:-.38s"><use href="#tail"/></g></g></g>
+    <g transform="translate(265 230) scale(0.75)"><g class="f" style="animation-delay:-.6s"><use href="#body"/><g class="t" style="animation-delay:-.22s"><use href="#tail"/></g></g></g>
+    <g transform="translate(260 70) scale(0.8)"><g class="f" style="animation-delay:-1.3s"><use href="#body"/><g class="t" style="animation-delay:-.08s"><use href="#tail"/></g></g></g>
+  </g></g>
 </svg>

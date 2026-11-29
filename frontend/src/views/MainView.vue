@@ -3,7 +3,7 @@
     <!-- Header -->
     <header class="app-header">
       <div class="header-left">
-        <div class="brand" @click="router.push('/')">{{ $brand.name.toUpperCase() }}</div>
+        <div class="brand" @click="router.push('/')">{{ $brand.name.toUpperCase() }}<small v-if="$brand.author" class="by-author">by {{ $brand.author }}</small></div>
       </div>
       
       <div class="header-center">
