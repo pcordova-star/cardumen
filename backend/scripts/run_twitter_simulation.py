@@ -632,7 +632,7 @@ class TwitterSimulationRunner:
         
         for round_num in range(total_rounds):
             # 计算当前模拟时间
-            simulated_minutes = round_num * minutes_per_round
+            simulated_minutes = int(time_config.get("start_hour", 8)) * 60 + round_num * minutes_per_round  # Cardumen: el reloj parte a las 8:00 (no a medianoche)
             simulated_hour = (simulated_minutes // 60) % 24
             simulated_day = simulated_minutes // (60 * 24) + 1
             

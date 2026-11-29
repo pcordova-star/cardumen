@@ -1232,7 +1232,7 @@ async def run_twitter_simulation(
                 main_logger.info(f"收到退出信号，在第 {round_num + 1} 轮停止模拟")
             break
         
-        simulated_minutes = round_num * minutes_per_round
+        simulated_minutes = int(time_config.get("start_hour", 8)) * 60 + round_num * minutes_per_round  # Cardumen: el reloj parte a las 8:00 (no a medianoche)
         simulated_hour = (simulated_minutes // 60) % 24
         simulated_day = simulated_minutes // (60 * 24) + 1
         
@@ -1431,7 +1431,7 @@ async def run_reddit_simulation(
                 main_logger.info(f"收到退出信号，在第 {round_num + 1} 轮停止模拟")
             break
         
-        simulated_minutes = round_num * minutes_per_round
+        simulated_minutes = int(time_config.get("start_hour", 8)) * 60 + round_num * minutes_per_round  # Cardumen: el reloj parte a las 8:00 (no a medianoche)
         simulated_hour = (simulated_minutes // 60) % 24
         simulated_day = simulated_minutes // (60 * 24) + 1
         
