@@ -136,6 +136,10 @@
             </svg>
           </button>
 
+          <button v-if="isComplete && simulationId" class="next-step-btn mundo-btn" @click="router.push({ name: 'Mundo', params: { simulationId } })">
+            <span>🎮 Ver la simulación en Vista Mundo</span>
+          </button>
+
           <div class="workflow-divider"></div>
         </div>
 
@@ -3420,6 +3424,7 @@ watch(() => props.reportId, (newId) => {
   transition: all 0.2s ease;
 }
 
+.mundo-btn{margin-top:10px;background:#FF6B35 !important;border-color:#FF6B35 !important}
 .next-step-btn:hover {
   background: #374151;
 }

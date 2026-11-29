@@ -91,6 +91,11 @@
       </div>
 
       <div class="action-controls">
+        <button
+          v-if="phase === 2"
+          class="action-btn"
+          @click="router.push({ name: 'Mundo', params: { simulationId } })"
+        >🎮 Vista Mundo</button>
         <button 
           class="action-btn primary"
           :disabled="phase !== 2 || isGeneratingReport"
