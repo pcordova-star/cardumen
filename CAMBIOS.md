@@ -35,3 +35,4 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - `MundoView.vue`, `Step3Simulation.vue`: Vista Mundo **en vivo** mientras la simulación social corre (botón "Ver en vivo").
 - `docs/index.html` (nuevo): portada pública estática (para GitHub Pages) con la demo animada.
 - `engine.js`: máximo de globos simultáneos.
+- `Step3Simulation.vue`: tiempo restante estimado y botón "Detener y generar informe con lo simulado".

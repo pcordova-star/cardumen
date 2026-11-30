@@ -90,6 +90,11 @@
         </div>
       </div>
 
+      <!-- Cardumen: tiempo estimado y opción de detener antes -->
+      <div v-if="phase === 1" class="eta-box">
+        <span class="eta-text">⏱ {{ etaText }}</span>
+        <button class="eta-stop" :disabled="isStopping" @click="confirmStop">{{ isStopping ? 'Deteniendo…' : 'Detener y generar informe con lo simulado' }}</button>
+      </div>
       <div class="action-controls">
         <a
           v-if="phase >= 1"
@@ -329,6 +334,24 @@ const isStarting = ref(false)
 const isStopping = ref(false)
 const startError = ref(null)
 const runStatus = ref({})
+
+// ---- Cardumen: estimación del tiempo restante ----
+const nowTick = ref(Date.now())
+setInterval(() => { nowTick.value = Date.now() }, 15000)
+const etaText = computed(() => {
+  const rs = runStatus.value || {}
+  const total = rs.total_rounds || props.maxRounds || 0
+  const done = Math.min(rs.twitter_current_round || 0, rs.reddit_current_round || 0) || Math.max(rs.twitter_current_round || 0, rs.reddit_current_round || 0)
+  const start = rs.started_at ? new Date(rs.started_at).getTime() : 0
+  if (!total || !done || !start) return 'Calculando tiempo restante…'
+  const perRound = (nowTick.value - start) / done
+  const left = Math.max(0, (total - done) * perRound)
+  const fmt = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min` }
+  return `Ronda ${done} de ${total} · faltan aprox. ${fmt(left)} de simulación (+ unos 5 min para el informe)`
+})
+const confirmStop = () => {
+  if (window.confirm('¿Detener la simulación ahora? El informe se hará solo con las rondas ya simuladas.')) handleStopSimulation()
+}
 const allActions = ref([]) // 所有动作（增量累积）
 const actionIds = ref(new Set()) // 用于去重的动作ID集合
 const scrollContainer = ref(null)
@@ -735,6 +758,10 @@ onUnmounted(() => {
 }
 
 /* Platform Status Cards */
+.eta-box{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;font-size:13px;border-top:1px solid #eee}
+.eta-text{font-family:'JetBrains Mono',monospace;color:#333}
+.eta-stop{border:1px solid #d6336c;color:#d6336c;background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px}
+.eta-stop:hover{background:#d6336c;color:#fff}
 .platform-status {
   display: flex;
   flex-direction: column;
