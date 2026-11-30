@@ -65,6 +65,7 @@
           <span class="kicker">Estudio de producto · panel simulado de {{ d.input.n }} personas</span>
           <h1>{{ d.input.producto }} <span class="price">{{ fmtP(d.input.precio, d.input) }}</span></h1>
           <p v-if="d.input.detalle_precio" class="muted">Condiciones: {{ d.input.detalle_precio }}</p>
+          <button v-if="d.status === 'completed'" class="go noprint" style="margin-top:12px" onclick="window.print()">🖨 Guardar resultados como PDF</button>
           <p class="warn">Pre-test exploratorio con consumidores <b>simulados</b> por IA. Las personas reales suelen declarar más intención de compra de la que luego concretan, y la IA tiende a exagerar ese sesgo. Usa estos resultados para comparar versiones y elegir qué validar con personas reales, no como pronóstico de ventas.</p>
         </header>
 
@@ -342,5 +343,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FF6B35;outline-offset
 .ph{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .chip{color:#fff;font-weight:700;font-size:13px;border-radius:12px;padding:2px 9px}
 .p p{margin:4px 0 0}.q{font-style:italic;font-size:14.5px}
+@media print{.top,.live,.noprint{display:none!important}.est{background:#fff}.card{break-inside:avoid;border-color:#ccc}.wrap{padding:0}}
 @media(max-width:600px){.hrow{grid-template-columns:minmax(0,120px) minmax(0,1fr) 28px;font-size:13px}.vwrap{height:260px}}
 </style>

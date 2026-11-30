@@ -40,3 +40,4 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - `Step2EnvSetup.vue`: explicación de qué es una ronda, equivalencia en tiempo simulado y atajos (Prueba rápida, Estándar, Profunda).
 - `Step3Simulation.vue`: recargar la página del paso 3 ya NO reinicia una simulación en curso o terminada (antes borraba todo lo simulado).
 - `Step3Simulation.vue`: el botón Generar informe se activa cuando ambas plataformas terminaron, aunque el proceso siga abierto.
+- `Step4Report.vue`, `EstudioView.vue`: botones para guardar el informe como PDF y descargarlo en texto.

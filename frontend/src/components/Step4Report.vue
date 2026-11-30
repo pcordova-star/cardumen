@@ -8,11 +8,15 @@
           <!-- Report Header -->
           <div class="report-header-block">
             <div class="report-meta">
-              <span class="report-tag">Prediction Report</span>
+              <span class="report-tag">Informe de predicción</span>
               <span class="report-id">ID: {{ reportId || 'REF-2024-X92' }}</span>
             </div>
             <h1 class="main-title">{{ reportOutline.title }}</h1>
             <p class="sub-title">{{ reportOutline.summary }}</p>
+            <div v-if="isComplete && reportId" class="dl-bar">
+              <button class="dl-btn" @click="guardarPDF">🖨 Guardar como PDF</button>
+              <a class="dl-btn alt" :href="`/api/report/${reportId}/download`" download>⬇ Descargar texto (.md)</a>
+            </div>
             <div class="header-divider"></div>
           </div>
 
@@ -1875,6 +1879,28 @@ const truncateText = (text, maxLen) => {
   return text.substring(0, maxLen) + '...'
 }
 
+// Cardumen: abre el informe completo en una ventana limpia para imprimir o guardar como PDF
+const guardarPDF = () => {
+  const o = reportOutline.value || {}
+  const partes = (o.sections || []).map((sec, i) => {
+    const c = generatedSections.value[i + 1] || ''
+    return `<section><h2>${i + 1}. ${escHtml(sec.title || '')}</h2>${renderMarkdown(c)}</section>`
+  }).join('')
+  const w = window.open('', '_blank')
+  if (!w) { alert('Permite las ventanas emergentes para guardar el PDF'); return }
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escHtml(o.title || 'Informe')}</title>
+  <style>body{font:11.5pt/1.55 Georgia,'Times New Roman',serif;color:#111;max-width:760px;margin:30px auto;padding:0 20px}
+  h1{font:700 22pt/1.2 Arial,sans-serif;color:#0B3C5D;margin:0 0 6px}h2{font:700 14pt/1.3 Arial,sans-serif;color:#0B3C5D;margin:26px 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}
+  h3,h4{font-family:Arial,sans-serif}.sub{color:#555;font-style:italic}.meta{font:9pt Arial,sans-serif;color:#888;margin-bottom:18px}
+  blockquote{border-left:3px solid #FF6B35;margin:10px 0;padding:4px 12px;color:#333;background:#faf6f2}
+  @media print{body{margin:0}section{break-inside:auto}h2{break-after:avoid}}</style></head><body>
+  <div class="meta">CARDUMEN · Informe de simulación · ${escHtml(props.reportId || '')} · Escenario simulado con agentes de IA: explora reacciones posibles, no es un pronóstico.</div>
+  <h1>${escHtml(o.title || 'Informe')}</h1><p class="sub">${escHtml(o.summary || '')}</p>${partes}
+  <script>setTimeout(()=>window.print(),600)<\/script></body></html>`)
+  w.document.close()
+}
+const escHtml = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
 const renderMarkdown = (content) => {
   if (!content) return ''
   
@@ -2365,6 +2391,10 @@ watch(() => props.reportId, (newId) => {
   width: 100%;
 }
 
+.dl-bar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.dl-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid #10202b;background:#10202b;color:#fff;font:600 13px/1 Inter,sans-serif;cursor:pointer;text-decoration:none}
+.dl-btn.alt{background:#fff;color:#10202b}
+.dl-btn:hover{background:#FF6B35;border-color:#FF6B35;color:#fff}
 .report-header-block {
   margin-bottom: 30px;
 }
