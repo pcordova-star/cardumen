@@ -36,3 +36,4 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - `docs/index.html` (nuevo): portada pública estática (para GitHub Pages) con la demo animada.
 - `engine.js`: máximo de globos simultáneos.
 - `Step3Simulation.vue`: tiempo restante estimado y botón "Detener y generar informe con lo simulado".
+- `Step2EnvSetup.vue`, `es.json`: rondas personalizadas por defecto (20) con estimación realista de tiempo y costo según la cantidad de agentes.
