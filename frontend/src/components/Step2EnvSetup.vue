@@ -449,6 +449,16 @@
               </label>
             </div>
             
+            <!-- Cardumen: qué es una ronda y cuántas usar -->
+            <div class="rondas-help">
+              <p><b>¿Qué es una ronda?</b> Es un turno de la simulación: en cada ronda los agentes leen lo que se ha publicado y deciden si publican, comentan, dan "me gusta" o no hacen nada. Cada ronda equivale a <b>{{ mpr }} minutos</b> del mundo simulado.</p>
+              <div class="rondas-presets">
+                <button v-for="p in presets" :key="p.r" type="button" :class="{ on: useCustomRounds && customMaxRounds === p.r }" @click="useCustomRounds = true; customMaxRounds = p.r">
+                  <b>{{ p.t }}</b><span>{{ p.r }} rondas ≈ {{ horasSim(p.r) }} simuladas</span><small>{{ p.d }}</small>
+                </button>
+              </div>
+            </div>
+
             <Transition name="fade" mode="out-in">
               <div v-if="useCustomRounds" class="rounds-content custom" key="custom">
                 <div class="slider-display">
@@ -457,7 +467,7 @@
                     <span class="val-unit">{{ $t('step2.roundsUnit') }}</span>
                   </div>
                   <div class="slider-meta-info">
-                    <span>{{ estimacion(customMaxRounds) }}</span>
+                    <span>≈ {{ horasSim(customMaxRounds) }} del mundo simulado · {{ estimacion(customMaxRounds) }}</span>
                   </div>
                 </div>
 
@@ -674,6 +684,13 @@ let lastLoggedConfigStage = ''
 // 模拟轮数配置
 const useCustomRounds = ref(true) // Cardumen: por defecto rondas personalizadas (más rápido y barato)
 const customMaxRounds = ref(20)   // Cardumen: 20 rondas por defecto
+const mpr = computed(() => simulationConfig.value?.time_config?.minutes_per_round || 60)
+const horasSim = (r) => { const h = r * mpr.value / 60; return h < 24 ? `${Math.round(h)} h` : `${Math.round(h / 24 * 10) / 10} días` }
+const presets = [
+  { t: 'Prueba rápida', r: 10, d: 'Para ver si el escenario funciona. Primeras reacciones.' },
+  { t: 'Estándar', r: 20, d: 'Recomendado. Se forman opiniones y aparecen debates.' },
+  { t: 'Profunda', r: 40, d: 'Para ver cómo evoluciona la opinión en el tiempo. Más lenta y cara.' }
+]
 
 // Cardumen: estimación de tiempo y costo según rondas y cantidad de agentes
 // (medido con un modelo económico tipo DeepSeek; es aproximado)
@@ -2566,6 +2583,12 @@ onUnmounted(() => {
   box-shadow: 0 1px 2px rgba(0,0,0,0.02);
 }
 
+.rondas-help{margin:10px 0 14px;font-size:13px;line-height:1.5;color:#333}
+.rondas-help p{margin:0 0 10px}
+.rondas-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.rondas-presets button{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid #ddd;background:#fff;border-radius:8px;padding:10px;cursor:pointer;font:inherit}
+.rondas-presets button b{font-size:14px}.rondas-presets button span{font-size:12px;color:#FF6B35;font-weight:600}.rondas-presets button small{font-size:12px;color:#666}
+.rondas-presets button.on{border-color:#FF6B35;box-shadow:0 0 0 2px #FF6B3533}
 .auto-desc {
   display: flex;
   flex-direction: column;

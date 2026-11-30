@@ -37,3 +37,4 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - `engine.js`: máximo de globos simultáneos.
 - `Step3Simulation.vue`: tiempo restante estimado y botón "Detener y generar informe con lo simulado".
 - `Step2EnvSetup.vue`, `es.json`: rondas personalizadas por defecto (20) con estimación realista de tiempo y costo según la cantidad de agentes.
+- `Step2EnvSetup.vue`: explicación de qué es una ronda, equivalencia en tiempo simulado y atajos (Prueba rápida, Estándar, Profunda).
