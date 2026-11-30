@@ -718,11 +718,30 @@ watch(() => props.systemLogs?.length, () => {
   })
 })
 
-onMounted(() => {
+onMounted(async () => {
   addLog(t('log.step3Init'))
-  if (props.simulationId) {
-    doStartSimulation()
+  if (!props.simulationId) return
+  // Cardumen: si la simulación ya está corriendo o terminó, NO reiniciarla al recargar la página.
+  // Solo se inicia una simulación nueva si nunca se ha ejecutado.
+  try {
+    const res = await getRunStatus(props.simulationId)
+    const st = (res && res.data) || {}
+    // 'running' incluye la espera final mientras se guarda la memoria en Zep
+    const enCurso = st.runner_status === 'running'
+    const terminada = ['completed', 'stopped'].includes(st.runner_status)
+    if (enCurso || terminada) {
+      runStatus.value = st
+      phase.value = enCurso ? 1 : 2
+      addLog(enCurso ? 'Simulación en curso: retomando el seguimiento (no se reinicia).' : 'Simulación ya terminada: puedes generar el informe.')
+      emit('update-status', enCurso ? 'processing' : 'completed')
+      await fetchRunStatusDetail()
+      if (enCurso) { startStatusPolling(); startDetailPolling() }
+      return
+    }
+  } catch (e) {
+    // si no hay estado previo, se inicia normalmente
   }
+  doStartSimulation()
 })
 
 onUnmounted(() => {
