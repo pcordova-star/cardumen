@@ -91,7 +91,7 @@
       </div>
 
       <!-- Cardumen: tiempo estimado y opción de detener antes -->
-      <div v-if="phase === 1" class="eta-box">
+      <div v-if="phase === 1 && !ambasTerminadas" class="eta-box">
         <span class="eta-text">⏱ {{ etaText }}</span>
         <button class="eta-stop" :disabled="isStopping" @click="confirmStop">{{ isStopping ? 'Deteniendo…' : 'Detener y generar informe con lo simulado' }}</button>
       </div>
@@ -105,7 +105,7 @@
         >🎮 {{ phase === 1 ? 'Ver en vivo' : 'Vista Mundo' }}</a>
         <button 
           class="action-btn primary"
-          :disabled="phase !== 2 || isGeneratingReport"
+          :disabled="!(phase === 2 || ambasTerminadas) || isGeneratingReport"
           @click="handleNextStep"
         >
           <span v-if="isGeneratingReport" class="loading-spinner-small"></span>
@@ -334,6 +334,7 @@ const isStarting = ref(false)
 const isStopping = ref(false)
 const startError = ref(null)
 const runStatus = ref({})
+const ambasTerminadas = computed(() => !!(runStatus.value.twitter_completed && runStatus.value.reddit_completed))
 
 // ---- Cardumen: estimación del tiempo restante ----
 const nowTick = ref(Date.now())
@@ -684,6 +685,16 @@ const handleNextStep = async () => {
   }
   
   isGeneratingReport.value = true
+  // Cardumen: si las dos plataformas terminaron pero el proceso sigue abierto, se cierra antes del informe
+  if (phase.value !== 2) {
+    try {
+      await stopSimulation({ simulation_id: props.simulationId })
+      phase.value = 2
+      stopPolling()
+    } catch (e) {
+      addLog('No se pudo cerrar la simulación: ' + (e.message || e))
+    }
+  }
   addLog(t('log.startingReportGen'))
   
   try {
