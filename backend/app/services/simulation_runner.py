@@ -431,10 +431,23 @@ class SimulationRunner:
                 RunnerStatus.PAUSED,
                 RunnerStatus.STOPPING,
             }
+            # Cardumen: un estado STARTING sin proceso vivo y con más de 2 minutos
+            # quedó "pegado" (PC suspendido, contenedor reiniciado): se ignora.
+            stale_start = False
             if (
-                existing and existing.runner_status in active_statuses
+                existing
+                and existing.runner_status == RunnerStatus.STARTING
+                and simulation_id not in cls._processes
+            ):
+                try:
+                    age = (datetime.now() - datetime.fromisoformat(existing.started_at)).total_seconds()
+                    stale_start = age > 120
+                except Exception:
+                    stale_start = True
+            if (
+                existing and existing.runner_status in active_statuses and not stale_start
             ) or ZepGraphMemoryManager.get_updater(simulation_id) is not None:
-                raise ValueError(f"模拟已在运行或结束处理中: {simulation_id}")
+                raise ValueError(f"La simulación ya está en curso (已在运行): {simulation_id}")
             cls._save_run_state(state)
         
         # 如果启用图谱记忆更新，创建更新器

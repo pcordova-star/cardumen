@@ -411,6 +411,18 @@ const resetAllState = () => {
 }
 
 // 启动模拟
+// Cardumen: si el servidor dice que la simulación ya está en curso (doble inicio),
+// no es un error: se retoma el seguimiento.
+const yaEnCurso = (msg) => /已在运行|ya est[aá] en curso/i.test(String(msg || ''))
+const retomarSeguimiento = () => {
+  addLog('La simulación ya estaba iniciada: retomando el seguimiento.')
+  startError.value = null
+  phase.value = 1
+  emit('update-status', 'processing')
+  startStatusPolling()
+  startDetailPolling()
+}
+
 const doStartSimulation = async () => {
   if (!props.simulationId) {
     addLog(t('log.errorMissingSimId'))
@@ -454,12 +466,16 @@ const doStartSimulation = async () => {
       
       startStatusPolling()
       startDetailPolling()
+    } else if (yaEnCurso(res.error)) {
+      retomarSeguimiento()
     } else {
       startError.value = res.error || 'No se pudo iniciar'
       addLog(t('log.startFailed', { error: res.error || t('common.unknownError') }))
       emit('update-status', 'error')
     }
   } catch (err) {
+    const msg = (err && err.response && err.response.data && err.response.data.error) || err.message
+    if (yaEnCurso(msg)) { retomarSeguimiento(); return }
     startError.value = err.message
     addLog(t('log.startException', { error: err.message }))
     emit('update-status', 'error')
@@ -738,7 +754,7 @@ onMounted(async () => {
     const res = await getRunStatus(props.simulationId)
     const st = (res && res.data) || {}
     // 'running' incluye la espera final mientras se guarda la memoria en Zep
-    const enCurso = st.runner_status === 'running'
+    const enCurso = ['running', 'starting'].includes(st.runner_status)
     const terminada = ['completed', 'stopped'].includes(st.runner_status)
     if (enCurso || terminada) {
       runStatus.value = st
