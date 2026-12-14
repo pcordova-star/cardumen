@@ -32,8 +32,9 @@ if errorlevel 1 (
 )
 
 REM --- 3. Levantar Cardumen ---
-echo Construyendo e iniciando Cardumen (la primera vez puede tardar 15-30 minutos)...
-docker compose up -d --build
+echo Iniciando Cardumen (solo la primera vez se instala y tarda varios minutos)...
+REM Sin --build: si ya esta instalado, parte en segundos. Para actualizar usa actualizar-cardumen.bat
+docker compose up -d
 if errorlevel 1 (
   echo [!] No se pudo iniciar Cardumen. Revisa los mensajes de arriba.
   pause
