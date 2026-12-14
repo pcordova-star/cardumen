@@ -140,6 +140,12 @@
                 <span class="console-meta">{{ $t('home.supportedFormats') }}</span>
               </div>
               
+              <details class="ayuda-campo">
+                <summary>¿Qué documento subo aquí?</summary>
+                <p>Un texto que describa <b>la situación</b> y <b>a quiénes les afecta</b>: el mercado, los clientes posibles, la competencia, los trabajadores, los medios… <b>Cardumen crea a los personajes a partir de las personas y organizaciones que aparecen en el documento.</b></p>
+                <p>⚠ <b>No subas solo el brochure o la web de tu empresa</b>: la simulación se llenaría de tu propia empresa y de clientes satisfechos, y el informe no te serviría.</p>
+                <p>Buena receta (1 a 3 páginas): <b>1)</b> qué se lanza o cambia, con precio y condiciones; <b>2)</b> los grupos que reaccionan (tamaño, rubro, región, qué les preocupa); <b>3)</b> las alternativas o competidores; <b>4)</b> las dudas y objeciones reales.</p>
+              </details>
               <div 
                 class="upload-zone"
                 :class="{ 'drag-over': isDragOver, 'has-files': files.length > 0 }"
@@ -184,6 +190,11 @@
               <div class="console-header">
                 <span class="console-label">{{ $t('home.simulationPrompt') }}</span>
               </div>
+              <details class="ayuda-campo">
+                <summary>¿Qué escribo aquí?</summary>
+                <p>La <b>pregunta</b> que quieres responder, en una o dos frases. Ej.: <i>"¿Contratarían los dueños de empresas medianas sin área de RR.HH. un servicio externo por UF 100 al mes? ¿Qué los frena y qué los convencería?"</i></p>
+                <p>💡 Si tu pregunta es solo <b>si te comprarían y a qué precio</b>, el <a href="#" @click.prevent="router.push('/estudio')">Estudio de producto</a> te da una respuesta más directa (intención de compra y precio óptimo).</p>
+              </details>
               <div class="input-wrapper">
                 <textarea
                   v-model="formData.simulationRequirement"
@@ -968,4 +979,9 @@ html[lang="en"] .workflow-list .step-desc {
 html[lang="en"] .workflow-list {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
+
+.ayuda-campo { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: #444; background: #f4f8fa; border-left: 3px solid #0f6c8c; padding: 6px 10px; }
+.ayuda-campo summary { cursor: pointer; font-weight: 600; color: #0f6c8c; }
+.ayuda-campo p { margin: 6px 0; }
+.ayuda-campo a { color: #0f6c8c; text-decoration: underline; }
 </style>

@@ -66,7 +66,7 @@
     "orBrowse": "o haz clic para buscar archivos",
     "inputParams": "Parámetros de entrada",
     "simulationPrompt": ">_ 02 / Instrucción de simulación",
-    "promptPlaceholder": "// Describe en lenguaje natural lo que quieres simular o predecir",
+    "promptPlaceholder": "// Escribe tu pregunta. Ej.: ¿Contratarían los dueños de empresas medianas un servicio externo de RR.HH. por UF 100 al mes? ¿Qué los frena?",
     "engineBadge": "Motor: Cardumen-V1.0",
     "startEngine": "Iniciar motor",
     "initializing": "Iniciando..."

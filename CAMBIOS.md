@@ -45,3 +45,4 @@ Este archivo cumple con la exigencia de la licencia AGPL-3.0 (sección 5a) de in
 - **Instalación más liviana**: la imagen Docker ya no descarga los paquetes de tarjeta gráfica (NVIDIA/CUDA, varios GB). Se instala `torch` solo para CPU, porque la IA se usa por internet (OpenRouter). La instalación pasa de ~40 min a pocos minutos.
 - **Inicio rápido**: `iniciar-cardumen.bat` ya no reconstruye todo cada vez; si Cardumen ya está instalado parte en segundos. Nuevo `actualizar-cardumen.bat` para instalar una versión nueva.
 - **Doble inicio**: si la simulación ya estaba arrancando, el paso 3 retoma el seguimiento en vez de mostrar Error. Un inicio "pegado" (PC suspendido) se libera solo tras 2 minutos.
+- **Ayudas en los formularios**: la pantalla de inicio explica qué documento subir (el mercado y los actores, no el brochure de la empresa) y qué pregunta escribir; el Estudio de producto explica cada campo, sobre todo el público objetivo.

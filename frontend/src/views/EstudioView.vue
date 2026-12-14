@@ -18,7 +18,7 @@
       <div class="grid2">
         <form class="card form" @submit.prevent="crear">
           <label>Producto o servicio<input v-model="f.producto" required maxlength="200" placeholder="Ej: Kombucha artesanal Cardo 500 ml"></label>
-          <label>Descripción<textarea v-model="f.descripcion" required rows="4" placeholder="Qué es, qué lo hace distinto, formato, dónde se vende…"></textarea></label>
+          <label>Descripción<textarea v-model="f.descripcion" required rows="4" placeholder="Qué es, qué lo hace distinto, formato, dónde se vende…"></textarea><span class="ayuda">Explícalo como se lo explicarías a un cliente, sin exagerar. Mientras más concreto, más realistas son las respuestas.</span></label>
           <label>Modalidad de pago
             <select v-model="f.modalidad">
               <option value="unico">Pago único</option>
@@ -35,8 +35,8 @@
             <label v-if="f.modalidad !== 'comision'">Moneda<select v-model="f.moneda"><option>CLP</option><option>UF</option><option>USD</option></select></label>
           </div>
           <label>Condiciones del precio <span class="opt">(opcional)</span><input v-model="f.detalle_precio" maxlength="500" placeholder="Ej: 14 días gratis, plan anual con 2 meses de regalo, sin permanencia…"></label>
-          <label>Público objetivo<textarea v-model="f.publico" required rows="3" placeholder="Edad, zona, nivel socioeconómico, hábitos de compra…"></textarea></label>
-          <label>Competencia o alternativas <span class="opt">(opcional)</span><textarea v-model="f.competencia" rows="2" placeholder="Qué usan hoy y a qué precio"></textarea></label>
+          <label>Público objetivo<textarea v-model="f.publico" required rows="3" placeholder="Ej: Dueños y gerentes de empresas chilenas de 50 a 200 trabajadores, de construcción y comercio, en Santiago y regiones, sin área de RR.HH."></textarea><span class="ayuda">👥 Los personajes del panel se crean desde aquí. Describe <b>a quién le venderías</b> (no a tu empresa): si son personas, su edad, zona e ingresos; si son empresas, su tamaño, rubro, región y quién decide la compra.</span></label>
+          <label>Competencia o alternativas <span class="opt">(opcional)</span><textarea v-model="f.competencia" rows="2" placeholder="Qué usan hoy y a qué precio"></textarea><span class="ayuda">Lo que haría tu cliente si tu producto no existiera: otra marca, hacerlo internamente o no hacer nada.</span></label>
           <label>Datos reales de la zona o del mercado <span class="opt">(opcional, muy recomendado)</span><textarea v-model="f.contexto" rows="3" placeholder="Ej: datos del Censo de la comuna, ingresos promedio, resultados de una encuesta propia…"></textarea></label>
           <label>Tamaño del panel: <b>{{ f.n }} personas</b><input v-model.number="f.n" type="range" min="10" max="80" step="5"></label>
           <p class="hint">Costo aproximado con un modelo económico: centavos de dólar. Duración: 1 a 4 minutos.</p>
@@ -345,4 +345,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FF6B35;outline-offset
 .p p{margin:4px 0 0}.q{font-style:italic;font-size:14.5px}
 @media print{.top,.live,.noprint{display:none!important}.est{background:#fff}.card{break-inside:avoid;border-color:#ccc}.wrap{padding:0}}
 @media(max-width:600px){.hrow{grid-template-columns:minmax(0,120px) minmax(0,1fr) 28px;font-size:13px}.vwrap{height:260px}}
+
+.ayuda { display:block; font-size:12.5px; color:#5a6b78; margin-top:4px; line-height:1.45; font-weight:400; }
 </style>
